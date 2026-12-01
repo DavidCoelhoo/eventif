@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Minhas Inscrições')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-ticket-perforated text-success me-2"></i>Minhas Inscrições
+            </h1>
+            <p class="text-muted small mb-0">
+                Acompanhe suas atividades inscritas, status de presença e emissão de certificados.
+            </p>
+        </div>
+        <a th:href="@{/}" class="btn btn-outline-ifce btn-sm">
+            <i class="bi bi-search me-1"></i>Explorar Eventos
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm" th:if="${!#lists.isEmpty(inscricoes)}">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Evento</th>
+                        <th>Atividade</th>
+                        <th>Horário</th>
+                        <th class="text-center">Carga Horária</th>
+                        <th class="text-center">Presença</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inscricao : ${inscricoes}">
+                        <td>
+                            <a th:href="@{/eventos/{id}(id=${inscricao.atividade.evento.id})}"
+                               class="fw-semibold text-decoration-none text-dark"
+                               th:text="${inscricao.atividade.evento.titulo}">
+                                Nome do Evento
+                            </a>
+                            <div class="mt-1">
+                                <span class="badge"
+                                      th:classappend="${inscricao.atividade.evento.status.name() == 'PUBLICADO'} ? 'text-bg-success' : (${inscricao.atividade.evento.status.name() == 'ENCERRADO'} ? 'text-bg-secondary' : 'text-bg-warning')"
+                                      th:text="${inscricao.atividade.evento.status}">
+                                    PUBLICADO
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold" th:text="${inscricao.atividade.titulo}">Atividade</div>
+                            <div class="small text-muted">
+                                <span class="badge text-bg-info me-1" th:text="${inscricao.atividade.tipo}">PALESTRA</span>
+                                <span th:text="${inscricao.atividade.ministrante}">Ministrante</span>
+                            </div>
+                        </td>
+                        <td class="small">
+                            <div th:text="${#temporals.format(inscricao.atividade.inicio, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</div>
+                            <div class="text-muted"
+                                 th:text="'até ' + ${#temporals.format(inscricao.atividade.fim, 'dd/MM/yyyy HH:mm')}">
+                                até 01/01/2026 11:00
+                            </div>
+                        </td>
+                        <td class="text-center" th:text="${inscricao.atividade.cargaHoraria} + 'h'">2h</td>
+                        <td class="text-center">
+                            <span th:if="${inscricao.presente}" class="badge text-bg-success">
+                                <i class="bi bi-check-circle me-1"></i>Presente
+                            </span>
+                            <span th:unless="${inscricao.presente}" class="badge text-bg-secondary">
+                                <i class="bi bi-clock me-1"></i>Não confirmada
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a th:if="${inscricao.atividade.evento.status.name() == 'ENCERRADO' and inscricao.presente}"
+                                   th:href="@{/participante/eventos/{eventoId}/certificado(eventoId=${inscricao.atividade.evento.id})}"
+                                   class="btn btn-ifce btn-sm">
+                                    <i class="bi bi-award me-1"></i>Emitir Certificado
+                                </a>
+
+                                <form th:if="${agora.isBefore(inscricao.atividade.inicio)}"
+                                      th:action="@{/participante/inscricoes/{id}/cancelar(id=${inscricao.id})}"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Deseja realmente cancelar sua inscrição nesta atividade?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-x-circle me-1"></i>Cancelar
+                                    </button>
+                                </form>
+
+                                <span th:if="${!agora.isBefore(inscricao.atividade.inicio) and !(inscricao.atividade.evento.status.name() == 'ENCERRADO' and inscricao.presente)}"
+                                      class="text-muted small">
+                                    —
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm text-center p-5" th:if="${#lists.isEmpty(inscricoes)}">
+        <i class="bi bi-ticket-detailed display-4 text-muted mb-3"></i>
+        <h4 class="fw-semibold">Você ainda não possui inscrições</h4>
+        <p class="text-muted mb-3">
+            Explore os eventos acadêmicos publicados no EventIF e garanta sua vaga nas atividades.
+        </p>
+        <div>
+            <a th:href="@{/}" class="btn btn-ifce">
+                <i class="bi bi-calendar-event me-1"></i>Ver eventos disponíveis
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Certificado de Participação')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <!-- Barra de Ações (oculta na impressão) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+        <a th:href="@{/participante/inscricoes}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar para Minhas Inscrições
+        </a>
+        <button type="button" class="btn btn-ifce" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Imprimir / Salvar PDF
+        </button>
+    </div>
+
+    <!-- Certificado Imprimível -->
+    <section class="certificate-frame shadow-sm mx-auto">
+        <div class="text-center mb-4">
+            <p class="text-uppercase small fw-semibold text-muted mb-1">
+                Instituto Federal de Educação, Ciência e Tecnologia do Ceará — IFCE
+            </p>
+            <h1 class="display-6 fw-bold text-uppercase certificate-title mb-2">
+                Certificado de Participação
+            </h1>
+            <hr class="w-25 mx-auto border-success border-2 opacity-75">
+        </div>
+
+        <div class="text-center my-4 px-md-4">
+            <p class="fs-5 lh-lg mb-3">
+                Certificamos que
+                <strong class="text-dark fs-4 d-block my-2" th:text="${certificado.participante.nome}">
+                    Nome do Participante
+                </strong>
+                participou do evento acadêmico
+                <strong th:text="${certificado.evento.titulo}">Título do Evento</strong>,
+                realizado em <span th:text="${certificado.evento.local}">Local</span>,
+                no período de
+                <span th:text="${#temporals.format(certificado.evento.dataInicio, 'dd/MM/yyyy')}">01/01/2026</span>
+                a
+                <span th:text="${#temporals.format(certificado.evento.dataFim, 'dd/MM/yyyy')}">02/01/2026</span>,
+                com carga horária total de
+                <strong class="text-success" th:text="${certificado.cargaHorariaTotal} + ' hora(s)'">4 hora(s)</strong>.
+            </p>
+        </div>
+
+        <!-- Atividades com Presença Confirmada -->
+        <div class="mt-4">
+            <h2 class="h6 fw-bold text-uppercase text-muted mb-3">
+                Atividades com Presença Confirmada
+            </h2>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Atividade</th>
+                        <th>Tipo</th>
+                        <th>Ministrante</th>
+                        <th>Data / Horário</th>
+                        <th class="text-center">Carga Horária</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="atividade : ${certificado.atividades}">
+                        <td class="fw-semibold" th:text="${atividade.titulo}">Atividade</td>
+                        <td th:text="${atividade.tipo}">PALESTRA</td>
+                        <td th:text="${atividade.ministrante}">Ministrante</td>
+                        <td class="small">
+                            <span th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</span>
+                            —
+                            <span th:text="${#temporals.format(atividade.fim, 'HH:mm')}">11:00</span>
+                        </td>
+                        <td class="text-center" th:text="${atividade.cargaHoraria} + 'h'">2h</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr class="table-light fw-bold">
+                        <td colspan="4" class="text-end">Carga Horária Total</td>
+                        <td class="text-center text-success" th:text="${certificado.cargaHorariaTotal} + 'h'">4h</td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rodapé e Assinatura do Certificado -->
+        <div class="row mt-5 pt-4 align-items-end">
+            <div class="col-md-6 small text-muted mb-3 mb-md-0">
+                <div>Emitido pelo sistema <strong>EventIF</strong></div>
+                <div>
+                    Data de emissão:
+                    <span th:text="${#temporals.format(certificado.dataEmissao, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</span>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-center">
+                <div class="border-top border-dark pt-2 d-inline-block px-4">
+                    <div class="fw-semibold" th:text="${certificado.evento.organizador.nome}">Organizador</div>
+                    <div class="small text-muted">Coordenação / Organização do Evento</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
