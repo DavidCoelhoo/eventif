@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Eventos Acadêmicos')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <!-- Hero -->
+    <section class="hero-ifce p-4 p-md-5 mb-4 shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="fw-bold mb-2">Eventos Acadêmicos do IFCE</h1>
+                <p class="mb-0 opacity-75">
+                    Explore palestras, minicursos e oficinas abertos à comunidade acadêmica.
+                    Acompanhe a programação, realize sua inscrição e emita certificados.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0" sec:authorize="isAnonymous()">
+                <a th:href="@{/cadastro}" class="btn btn-light text-success fw-semibold px-4">
+                    <i class="bi bi-person-plus me-1"></i>Criar conta gratuita
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filtro por Categoria -->
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-6 col-lg-5">
+                    <label for="categoriaId" class="form-label fw-semibold small text-muted mb-1">
+                        Filtrar por categoria
+                    </label>
+                    <select id="categoriaId" name="categoriaId" class="form-select">
+                        <option value="" th:selected="${categoriaId == null}">Todas as categorias</option>
+                        <option th:each="cat : ${categorias}"
+                                th:value="${cat.id}"
+                                th:text="${cat.nome}"
+                                th:selected="${categoriaId != null and categoriaId == cat.id}">
+                            Categoria
+                        </option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-ifce">
+                        <i class="bi bi-funnel me-1"></i>Filtrar
+                    </button>
+                </div>
+                <div class="col-auto" th:if="${categoriaId != null}">
+                    <a th:href="@{/}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Lista de Eventos -->
+    <section th:if="${eventos.hasContent()}">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div class="col" th:each="evento : ${eventos.content}">
+                <div class="card h-100 event-card shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge badge-ifce rounded-pill px-3 py-2"
+                                  th:text="${evento.categoria.nome}">
+                                Categoria
+                            </span>
+                            <span class="badge text-bg-success" th:text="${evento.status}">
+                                PUBLICADO
+                            </span>
+                        </div>
+
+                        <h5 class="card-title fw-bold mb-2" th:text="${evento.titulo}">
+                            Título do Evento
+                        </h5>
+
+                        <p class="card-text text-muted small flex-grow-1"
+                           th:text="${#strings.abbreviate(evento.descricao, 140)}">
+                            Descrição resumida do evento.
+                        </p>
+
+                        <ul class="list-unstyled small text-muted mb-3">
+                            <li class="mb-1">
+                                <i class="bi bi-geo-alt text-success me-1"></i>
+                                <span th:text="${evento.local}">Local</span>
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-calendar3 text-success me-1"></i>
+                                <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</span>
+                                —
+                                <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy HH:mm')}">02/01/2026 18:00</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-person-badge text-success me-1"></i>
+                                <span th:text="${evento.organizador.nome}">Organizador</span>
+                            </li>
+                        </ul>
+
+                        <a th:href="@{/eventos/{id}(id=${evento.id})}" class="btn btn-outline-ifce w-100 mt-auto">
+                            <i class="bi bi-eye me-1"></i>Ver detalhes e programação
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paginação -->
+        <nav th:if="${eventos.totalPages > 1}" aria-label="Paginação de eventos" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${eventos.first} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/(page=${eventos.number - 1}, size=${eventos.size}, categoriaId=${categoriaId})}">
+                        Anterior
+                    </a>
+                </li>
+
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, eventos.totalPages - 1)}"
+                    th:classappend="${i == eventos.number} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/(page=${i}, size=${eventos.size}, categoriaId=${categoriaId})}"
+                       th:text="${i + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${eventos.last} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/(page=${eventos.number + 1}, size=${eventos.size}, categoriaId=${categoriaId})}">
+                        Próxima
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </section>
+
+    <!-- Estado Vazio -->
+    <section th:unless="${eventos.hasContent()}" class="text-center py-5">
+        <div class="card border-0 shadow-sm p-5">
+            <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+            <h4 class="fw-semibold">Nenhum evento publicado encontrado</h4>
+            <p class="text-muted mb-3">
+                Não há eventos disponíveis para os filtros selecionados no momento.
+            </p>
+            <div th:if="${categoriaId != null}">
+                <a th:href="@{/}" class="btn btn-ifce">Ver todos os eventos</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

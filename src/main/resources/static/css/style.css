@@ -1,0 +1,72 @@
+:root {
+    --ifce-green: #1b5e20;
+    --ifce-green-dark: #124116;
+    --ifce-green-light: #e8f5e9;
+    --ifce-accent: #2e7d32;
+}
+
+body {
+    background-color: #f6f8f7;
+    color: #212529;
+}
+
+.navbar-ifce {
+    background-color: var(--ifce-green);
+}
+
+.navbar-ifce .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.hero-ifce {
+    background: linear-gradient(135deg, var(--ifce-green) 0%, var(--ifce-accent) 100%);
+    color: #ffffff;
+    border-radius: 0.75rem;
+}
+
+.btn-ifce {
+    background-color: var(--ifce-green);
+    border-color: var(--ifce-green);
+    color: #ffffff;
+}
+
+.btn-ifce:hover,
+.btn-ifce:focus {
+    background-color: var(--ifce-green-dark);
+    border-color: var(--ifce-green-dark);
+    color: #ffffff;
+}
+
+.btn-outline-ifce {
+    color: var(--ifce-green);
+    border-color: var(--ifce-green);
+}
+
+.btn-outline-ifce:hover,
+.btn-outline-ifce:focus {
+    background-color: var(--ifce-green);
+    border-color: var(--ifce-green);
+    color: #ffffff;
+}
+
+.badge-ifce {
+    background-color: var(--ifce-green-light);
+    color: var(--ifce-green-dark);
+    font-weight: 600;
+}
+
+.event-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid #e2e8e4;
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(27, 94, 32, 0.12);
+}
+
+.footer-ifce {
+    background-color: #ffffff;
+    border-top: 1px solid #dee2e6;
+}
