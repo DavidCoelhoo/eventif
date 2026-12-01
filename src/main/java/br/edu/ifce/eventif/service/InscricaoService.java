@@ -15,8 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -128,6 +131,40 @@ public class InscricaoService {
                 .cargaHorariaTotal(cargaHorariaTotal)
                 .dataEmissao(LocalDateTime.now())
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Inscricao> listarInscritosDaAtividade(Long atividadeId, String emailOrganizador) {
+        Atividade atividade = atividadeRepository.findById(atividadeId)
+                .orElseThrow(() -> new RegraNegocioException("Atividade não encontrada."));
+        validarDonoAtividade(atividade, emailOrganizador);
+        return inscricaoRepository.findByAtividadeIdOrderByUsuarioNomeAsc(atividadeId);
+    }
+
+    @Transactional
+    public void registrarPresencas(Long atividadeId, List<Long> inscricoesPresentesIds, String emailOrganizador) {
+        Atividade atividade = atividadeRepository.findById(atividadeId)
+                .orElseThrow(() -> new RegraNegocioException("Atividade não encontrada."));
+        validarDonoAtividade(atividade, emailOrganizador);
+
+        Set<Long> presentesSet = (inscricoesPresentesIds != null)
+                ? new HashSet<>(inscricoesPresentesIds)
+                : Collections.emptySet();
+
+        List<Inscricao> inscricoes = inscricaoRepository.findByAtividadeIdOrderByUsuarioNomeAsc(atividadeId);
+        for (Inscricao inscricao : inscricoes) {
+            inscricao.setPresente(presentesSet.contains(inscricao.getId()));
+        }
+        inscricaoRepository.saveAll(inscricoes);
+    }
+
+    private void validarDonoAtividade(Atividade atividade, String emailOrganizador) {
+        if (atividade.getEvento() == null
+                || atividade.getEvento().getOrganizador() == null
+                || emailOrganizador == null
+                || !atividade.getEvento().getOrganizador().getEmail().equalsIgnoreCase(emailOrganizador.trim())) {
+            throw new AccessDeniedException("Você não tem permissão para gerenciar a chamada desta atividade.");
+        }
     }
 
     private boolean haSobreposicaoHorario(Atividade a, Atividade b) {

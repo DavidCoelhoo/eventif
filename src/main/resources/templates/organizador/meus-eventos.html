@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Meus Eventos')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-kanban text-success me-2"></i>Meus Eventos
+            </h1>
+            <p class="text-muted small mb-0">
+                Crie, edite, publique, encerre e gerencie as atividades dos seus eventos acadêmicos.
+            </p>
+        </div>
+        <a th:href="@{/organizador/eventos/novo}" class="btn btn-ifce">
+            <i class="bi bi-plus-circle me-1"></i>Novo Evento
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm" th:if="${!#lists.isEmpty(eventos)}">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Evento</th>
+                        <th>Categoria</th>
+                        <th>Período</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="evento : ${eventos}">
+                        <td>
+                            <div class="fw-semibold" th:text="${evento.titulo}">Título</div>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                <span th:text="${evento.local}">Local</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-ifce rounded-pill" th:text="${evento.categoria.nome}">
+                                Categoria
+                            </span>
+                        </td>
+                        <td class="small">
+                            <div th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</div>
+                            <div class="text-muted"
+                                 th:text="'até ' + ${#temporals.format(evento.dataFim, 'dd/MM/yyyy HH:mm')}">
+                                até 02/01/2026 18:00
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:classappend="${evento.status.name() == 'PUBLICADO'} ? 'text-bg-success' : (${evento.status.name() == 'ENCERRADO'} ? 'text-bg-secondary' : 'text-bg-warning')"
+                                  th:text="${evento.status}">
+                                RASCUNHO
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}"
+                                   class="btn btn-outline-ifce btn-sm">
+                                    <i class="bi bi-list-task me-1"></i>Atividades
+                                </a>
+
+                                <a th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+
+                                <form th:if="${evento.status.name() == 'RASCUNHO'}"
+                                      th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-megaphone me-1"></i>Publicar
+                                    </button>
+                                </form>
+
+                                <form th:if="${evento.status.name() == 'PUBLICADO'}"
+                                      th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Deseja encerrar este evento? Após o encerramento, participantes presentes poderão emitir certificados.');">
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        <i class="bi bi-lock me-1"></i>Encerrar
+                                    </button>
+                                </form>
+
+                                <form th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Deseja realmente excluir este evento e todas as suas atividades?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm text-center p-5" th:if="${#lists.isEmpty(eventos)}">
+        <i class="bi bi-calendar-plus display-4 text-muted mb-3"></i>
+        <h4 class="fw-semibold">Nenhum evento cadastrado</h4>
+        <p class="text-muted mb-3">
+            Comece criando seu primeiro evento acadêmico no EventIF.
+        </p>
+        <div>
+            <a th:href="@{/organizador/eventos/novo}" class="btn btn-ifce">
+                <i class="bi bi-plus-circle me-1"></i>Criar Novo Evento
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

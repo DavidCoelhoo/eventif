@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Acesso Negado (403)')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container my-5 flex-grow-1 d-flex align-items-center justify-content-center">
+    <div class="card border-0 shadow-sm text-center p-5" style="max-width: 540px;">
+        <div class="mb-3">
+            <i class="bi bi-shield-lock-fill display-2 text-danger"></i>
+        </div>
+        <h1 class="h3 fw-bold text-danger mb-2">Acesso Negado (403)</h1>
+        <p class="text-muted mb-4">
+            Você não possui permissão para acessar este recurso ou gerenciar dados pertencentes a outro usuário.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-ifce">
+                <i class="bi bi-house-door me-1"></i>Ir para a Página Inicial
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </button>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
