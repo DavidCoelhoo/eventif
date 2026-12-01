@@ -48,7 +48,7 @@ docker compose up --build
 ```
 
 O `docker-compose.yml` iniciará:
-- **`db`**: PostgreSQL 16 com volume persistente e `healthcheck` (`pg_isready`).
+- **`db`**: PostgreSQL 16 exposto na porta externa `5433` (mapeada para `5432` interna), com volume persistente e `healthcheck` (`pg_isready`).
 - **`app`**: build multi-stage da aplicação Spring Boot aguardando o banco ficar saudável, exposta na porta `8080`.
 
 Após a inicialização, acesse:
@@ -83,7 +83,7 @@ mvn test
 
 | Variável | Descrição | Valor Padrão (Fallback) |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | URL JDBC do PostgreSQL | `jdbc:postgresql://localhost:5432/eventif` |
+| `SPRING_DATASOURCE_URL` | URL JDBC do PostgreSQL | `jdbc:postgresql://localhost:5433/eventif` |
 | `SPRING_DATASOURCE_USERNAME` | Usuário do banco PostgreSQL | `eventif` |
 | `SPRING_DATASOURCE_PASSWORD` | Senha do banco PostgreSQL | `eventif` |
 | `POSTGRES_DB` | Nome do banco criado no container `db` | `eventif` |
