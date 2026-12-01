@@ -6,11 +6,13 @@ import br.edu.ifce.eventif.model.entity.Usuario;
 import br.edu.ifce.eventif.repository.PerfilRepository;
 import br.edu.ifce.eventif.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -45,5 +47,30 @@ public class UsuarioService {
     public Usuario buscarPorEmail(String email) {
         return usuarioRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new RegraNegocioException("Usuário não encontrado."));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Usuario> listarTodos() {
+        return usuarioRepository.findAll(Sort.by(Sort.Direction.ASC, "nome"));
+    }
+
+    @Transactional
+    public Usuario alternarPerfilOrganizador(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Usuário não encontrado."));
+
+        Perfil perfilOrganizador = perfilRepository.findByNome(Perfil.ROLE_ORGANIZADOR)
+                .orElseThrow(() -> new RegraNegocioException("Perfil ROLE_ORGANIZADOR não encontrado."));
+
+        boolean possuiOrganizador = usuario.getPerfis().stream()
+                .anyMatch(perfil -> Perfil.ROLE_ORGANIZADOR.equals(perfil.getNome()));
+
+        if (possuiOrganizador) {
+            usuario.getPerfis().removeIf(perfil -> Perfil.ROLE_ORGANIZADOR.equals(perfil.getNome()));
+        } else {
+            usuario.getPerfis().add(perfilOrganizador);
+        }
+
+        return usuarioRepository.save(usuario);
     }
 }
