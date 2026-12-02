@@ -6,14 +6,13 @@ import br.edu.ifce.eventif.model.entity.Evento;
 import br.edu.ifce.eventif.model.entity.Inscricao;
 import br.edu.ifce.eventif.model.entity.Usuario;
 import br.edu.ifce.eventif.model.enums.TipoAtividade;
-import br.edu.ifce.eventif.repository.CategoriaRepository;
 import br.edu.ifce.eventif.service.AtividadeService;
+import br.edu.ifce.eventif.service.CategoriaService;
 import br.edu.ifce.eventif.service.EventoService;
 import br.edu.ifce.eventif.service.InscricaoService;
 import br.edu.ifce.eventif.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,7 +36,7 @@ public class OrganizadorController {
     private final AtividadeService atividadeService;
     private final InscricaoService inscricaoService;
     private final UsuarioService usuarioService;
-    private final CategoriaRepository categoriaRepository;
+    private final CategoriaService categoriaService;
 
     @GetMapping("/eventos")
     public String meusEventos(Principal principal, Model model) {
@@ -105,6 +104,12 @@ public class OrganizadorController {
             RedirectAttributes redirectAttributes) {
 
         evento.setId(id);
+        try {
+            eventoService.buscarPorIdParaOrganizador(id, principal.getName());
+        } catch (RegraNegocioException ex) {
+            redirectAttributes.addFlashAttribute("erro", ex.getMessage());
+            return "redirect:/organizador/eventos";
+        }
 
         if (result.hasErrors()) {
             carregarCategorias(model);
@@ -213,7 +218,7 @@ public class OrganizadorController {
             Model model,
             RedirectAttributes redirectAttributes) {
         try {
-            Atividade atividade = atividadeService.buscarPorIdParaOrganizador(atividadeId, principal.getName());
+            Atividade atividade = atividadeService.buscarPorIdParaEventoEOrganizador(eventoId, atividadeId, principal.getName());
             carregarDadosAtividades(eventoId, principal.getName(), model);
             model.addAttribute("atividade", atividade);
             return "organizador/atividades";
@@ -234,6 +239,12 @@ public class OrganizadorController {
             RedirectAttributes redirectAttributes) {
 
         atividade.setId(atividadeId);
+        try {
+            atividadeService.buscarPorIdParaEventoEOrganizador(eventoId, atividadeId, principal.getName());
+        } catch (RegraNegocioException ex) {
+            redirectAttributes.addFlashAttribute("erro", ex.getMessage());
+            return "redirect:/organizador/eventos/" + eventoId + "/atividades";
+        }
 
         if (result.hasErrors()) {
             carregarDadosAtividades(eventoId, principal.getName(), model);
@@ -303,7 +314,7 @@ public class OrganizadorController {
     }
 
     private void carregarCategorias(Model model) {
-        model.addAttribute("categorias", categoriaRepository.findAll(Sort.by(Sort.Direction.ASC, "nome")));
+        model.addAttribute("categorias", categoriaService.listarTodas());
     }
 
     private void carregarDadosAtividades(Long eventoId, String emailOrganizador, Model model) {

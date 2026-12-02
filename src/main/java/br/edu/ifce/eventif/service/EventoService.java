@@ -9,6 +9,8 @@ import br.edu.ifce.eventif.model.enums.StatusEvento;
 import br.edu.ifce.eventif.repository.CategoriaRepository;
 import br.edu.ifce.eventif.repository.EventoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,24 @@ public class EventoService {
 
     private final EventoRepository eventoRepository;
     private final CategoriaRepository categoriaRepository;
+
+    @Transactional(readOnly = true)
+    public Page<Evento> listarPublicados(Long categoriaId, Pageable pageable) {
+        if (categoriaId != null) {
+            return eventoRepository.findByStatusAndCategoriaId(StatusEvento.PUBLICADO, categoriaId, pageable);
+        }
+        return eventoRepository.findByStatus(StatusEvento.PUBLICADO, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Evento buscarDetalhesPublico(Long id) {
+        Evento evento = eventoRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Evento não encontrado."));
+        if (evento.getStatus() == StatusEvento.RASCUNHO) {
+            throw new RegraNegocioException("Evento não encontrado ou ainda não publicado.");
+        }
+        return evento;
+    }
 
     @Transactional(readOnly = true)
     public List<Evento> listarPorOrganizador(Usuario organizador) {

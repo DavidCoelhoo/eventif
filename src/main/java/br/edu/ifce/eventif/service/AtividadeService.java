@@ -4,6 +4,7 @@ import br.edu.ifce.eventif.exception.RegraNegocioException;
 import br.edu.ifce.eventif.model.entity.Atividade;
 import br.edu.ifce.eventif.model.entity.Evento;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
+import br.edu.ifce.eventif.repository.InscricaoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +16,13 @@ import java.util.List;
 public class AtividadeService {
 
     private final AtividadeRepository atividadeRepository;
+    private final InscricaoRepository inscricaoRepository;
     private final EventoService eventoService;
+
+    @Transactional(readOnly = true)
+    public List<Atividade> listarPorEventoPublico(Long eventoId) {
+        return atividadeRepository.findByEventoIdOrderByInicioAsc(eventoId);
+    }
 
     @Transactional(readOnly = true)
     public List<Atividade> listarPorEvento(Long eventoId, String emailOrganizador) {
@@ -28,6 +35,16 @@ public class AtividadeService {
         Atividade atividade = atividadeRepository.findById(atividadeId)
                 .orElseThrow(() -> new RegraNegocioException("Atividade não encontrada."));
         eventoService.validarDono(atividade.getEvento(), emailOrganizador);
+        return atividade;
+    }
+
+    @Transactional(readOnly = true)
+    public Atividade buscarPorIdParaEventoEOrganizador(Long eventoId, Long atividadeId, String emailOrganizador) {
+        eventoService.buscarPorIdParaOrganizador(eventoId, emailOrganizador);
+        Atividade atividade = buscarPorIdParaOrganizador(atividadeId, emailOrganizador);
+        if (!atividade.getEvento().getId().equals(eventoId)) {
+            throw new RegraNegocioException("A atividade informada não pertence a este evento.");
+        }
         return atividade;
     }
 
@@ -47,6 +64,13 @@ public class AtividadeService {
     public Atividade atualizar(Long atividadeId, Atividade dadosAtualizados, String emailOrganizador) {
         Atividade existente = buscarPorIdParaOrganizador(atividadeId, emailOrganizador);
         validarHorarioAtividade(dadosAtualizados, existente.getEvento());
+
+        long totalInscritos = inscricaoRepository.countByAtividadeId(atividadeId);
+        if (dadosAtualizados.getVagas() < totalInscritos) {
+            throw new RegraNegocioException(
+                    "O número de vagas não pode ser inferior ao total de participantes já inscritos ("
+                            + totalInscritos + ").");
+        }
 
         existente.setTitulo(dadosAtualizados.getTitulo().trim());
         existente.setTipo(dadosAtualizados.getTipo());

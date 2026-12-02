@@ -4,10 +4,9 @@ import br.edu.ifce.eventif.exception.RegraNegocioException;
 import br.edu.ifce.eventif.model.entity.Atividade;
 import br.edu.ifce.eventif.model.entity.Evento;
 import br.edu.ifce.eventif.model.entity.Usuario;
-import br.edu.ifce.eventif.model.enums.StatusEvento;
-import br.edu.ifce.eventif.repository.AtividadeRepository;
-import br.edu.ifce.eventif.repository.CategoriaRepository;
-import br.edu.ifce.eventif.repository.EventoRepository;
+import br.edu.ifce.eventif.service.AtividadeService;
+import br.edu.ifce.eventif.service.CategoriaService;
+import br.edu.ifce.eventif.service.EventoService;
 import br.edu.ifce.eventif.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,15 +25,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
-import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
 public class PublicoController {
 
-    private final EventoRepository eventoRepository;
-    private final CategoriaRepository categoriaRepository;
-    private final AtividadeRepository atividadeRepository;
+    private final EventoService eventoService;
+    private final CategoriaService categoriaService;
+    private final AtividadeService atividadeService;
     private final UsuarioService usuarioService;
 
     @GetMapping("/")
@@ -43,12 +41,10 @@ public class PublicoController {
             @PageableDefault(size = 6, sort = "dataInicio", direction = Sort.Direction.ASC) Pageable pageable,
             Model model) {
 
-        Page<Evento> eventos = (categoriaId != null)
-                ? eventoRepository.findByStatusAndCategoriaId(StatusEvento.PUBLICADO, categoriaId, pageable)
-                : eventoRepository.findByStatus(StatusEvento.PUBLICADO, pageable);
+        Page<Evento> eventos = eventoService.listarPublicados(categoriaId, pageable);
 
         model.addAttribute("eventos", eventos);
-        model.addAttribute("categorias", categoriaRepository.findAll(Sort.by(Sort.Direction.ASC, "nome")));
+        model.addAttribute("categorias", categoriaService.listarTodas());
         model.addAttribute("categoriaId", categoriaId);
 
         return "index";
@@ -56,20 +52,18 @@ public class PublicoController {
 
     @GetMapping("/eventos/{id}")
     public String detalharEvento(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        Optional<Evento> eventoOpt = eventoRepository.findById(id);
+        try {
+            Evento evento = eventoService.buscarDetalhesPublico(id);
+            List<Atividade> atividades = atividadeService.listarPorEventoPublico(evento.getId());
 
-        if (eventoOpt.isEmpty()) {
-            redirectAttributes.addFlashAttribute("erro", "Evento não encontrado.");
+            model.addAttribute("evento", evento);
+            model.addAttribute("atividades", atividades);
+
+            return "evento-detalhes";
+        } catch (RegraNegocioException ex) {
+            redirectAttributes.addFlashAttribute("erro", ex.getMessage());
             return "redirect:/";
         }
-
-        Evento evento = eventoOpt.get();
-        List<Atividade> atividades = atividadeRepository.findByEventoIdOrderByInicioAsc(evento.getId());
-
-        model.addAttribute("evento", evento);
-        model.addAttribute("atividades", atividades);
-
-        return "evento-detalhes";
     }
 
     @GetMapping("/login")
