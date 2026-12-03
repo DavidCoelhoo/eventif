@@ -33,6 +33,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
@@ -305,5 +306,24 @@ class WebSecurityAndFlowsIntegrationTest {
         org.junit.jupiter.api.Assertions.assertThrows(
                 br.edu.ifce.eventif.exception.RegraNegocioException.class,
                 () -> atividadeService.atualizar(atv.getId(), atualizada, organizador.getEmail()));
+    }
+
+    @Test
+    @DisplayName("Logout e troca de usuário: POST /logout limpa JSESSIONID e novo login sempre vai para /")
+    void deveFazerLogoutLimpandoSessaoERedirecionarLoginParaRaiz() throws Exception {
+        mockMvc.perform(post("/logout")
+                        .with(user("admin@eventif.edu.br").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout"))
+                .andExpect(cookie().maxAge("JSESSIONID", 0));
+
+        // Mesmo que o usuário tenha tentado /admin/categorias antes, defaultSuccessUrl("/", true) garante redirect para /
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "aluno@eventif.edu.br")
+                        .param("password", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 }
