@@ -8,9 +8,8 @@ Aplicação web monolítica desenvolvida em **Java 21 + Spring Boot 3 + Thymelea
 
 - **Disciplina:** Tópicos em Java para a Web — IFCE Campus Fortaleza (Prof. Corneli Gomes Furtado Júnior)
 - **Integrantes:**
-  - _[Inserir Nome Completo — Matrícula]_
-  - _[Inserir Nome Completo — Matrícula]_
-- **Vídeo de Demonstração:** _[Inserir link do vídeo (YouTube não listado / Google Drive)]_
+  - David Madeiro Coelho
+- **Vídeo de Demonstração:** https://youtu.be/hArrfdKOTt8
 
 ---
 
@@ -166,4 +165,3 @@ src/main/resources/
 
 ### O que não foi implementado / Pendências de Entrega
 - **Extras opcionais não implementados:** `EX01` (lista de espera automática) e `EX03` (geração direta de arquivo `.pdf` no servidor — a emissão de certificado segue `RF14` via página HTML imprimível com `@media print` e `window.print()`).
-- **Antes da entrega final:** preencher os nomes dos integrantes e o link do vídeo explicativo na seção **Equipe e Demonstração** acima e criar a tag final no repositório GitHub.
